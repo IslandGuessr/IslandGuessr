@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fff9e9">
+  <meta name="description" content="Guess the daily Maldivian island from its silhouette in six tries.">
+  <title>IslandGuessr | Maldives Island Game</title>
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="styles.css">
+  <script src="data/islands.js" defer></script>
+  <script src="engine.js" defer></script>
+  <script src="data/coasts.js" defer></script>
+  <script src="map.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <svg aria-hidden="true" width="0" height="0" style="position:absolute"><defs>
+    <!-- Heroicons 2.2.0 | https://heroicons.com
+MIT License
+
+Copyright (c) Tailwind Labs, Inc.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+    -->
+    <g id="ui-map" data-heroicon="map">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M9 6.75V15m6-6v8.25m.503 3.498 4.875-2.437c.381-.19.622-.58.622-1.006V4.82c0-.836-.88-1.38-1.628-1.006l-3.869 1.934c-.317.159-.69.159-1.006 0L9.503 3.252a1.125 1.125 0 0 0-1.006 0L3.622 5.689C3.24 5.88 3 6.27 3 6.695V19.18c0 .836.88 1.38 1.628 1.006l3.869-1.934c.317-.159.69-.159 1.006 0l4.994 2.497c.317.158.69.158 1.006 0Z"/>
+    </g>
+    <g id="ui-stats" data-heroicon="chart-bar">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 0 1 3 19.875v-6.75ZM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 0 1-1.125-1.125V8.625ZM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 0 1-1.125-1.125V4.125Z"/>
+    </g>
+    <g id="ui-help" data-heroicon="question-mark-circle">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M9.879 7.519c1.171-1.025 3.071-1.025 4.242 0 1.172 1.025 1.172 2.687 0 3.712-.203.179-.43.326-.67.442-.745.361-1.45.999-1.45 1.827v.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9 5.25h.008v.008H12v-.008Z"/>
+    </g>
+    <g id="ui-close" data-heroicon="x-mark">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12"/>
+    </g>
+    <g id="ui-expand" data-heroicon="arrows-pointing-out">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 3.75v4.5m0-4.5h4.5m-4.5 0L9 9M3.75 20.25v-4.5m0 4.5h4.5m-4.5 0L9 15M20.25 3.75h-4.5m4.5 0v4.5m0-4.5L15 9m5.25 11.25h-4.5m4.5 0v-4.5m0 4.5L15 15"/>
+    </g>
+    <g id="ui-search" data-heroicon="magnifying-glass">
+      <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z"/>
+    </g>
+    <g id="ui-next" data-heroicon="arrow-right">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3"/>
+    </g>
+    <g id="ui-back" data-heroicon="arrow-left">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5 3 12m0 0 7.5-7.5M3 12h18"/>
+    </g>
+    <g id="ui-replay" data-heroicon="arrow-path">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0 3.181 3.183a8.25 8.25 0 0 0 13.803-3.7M4.031 9.865a8.25 8.25 0 0 1 13.803-3.7l3.181 3.182m0-4.991v4.99"/>
+    </g>
+    <g id="ui-lock" data-heroicon="lock-closed">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 1 0-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 0 0 2.25-2.25v-6.75a2.25 2.25 0 0 0-2.25-2.25H6.75a2.25 2.25 0 0 0-2.25 2.25v6.75a2.25 2.25 0 0 0 2.25 2.25Z"/>
+    </g>
+    <g id="ui-measure" data-heroicon="arrows-right-left">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M7.5 21 3 16.5m0 0L7.5 12M3 16.5h13.5m0-13.5L21 7.5m0 0L16.5 12M21 7.5H7.5"/>
+    </g>
+    <g id="ui-letters" data-heroicon="language">
+      <path stroke-linecap="round" stroke-linejoin="round" d="m10.5 21 5.25-11.25L21 21m-9-3h7.5M3 5.621a48.474 48.474 0 0 1 6-.371m0 0c1.12 0 2.233.038 3.334.114M9 5.25V3m3.334 2.364C11.176 10.658 7.69 15.08 3 17.502m9.334-12.138c.896.061 1.785.147 2.666.257m-4.589 8.495a18.023 18.023 0 0 1-3.827-5.802"/>
+    </g>
+    <g id="ui-check" data-heroicon="check">
+      <path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5"/>
+    </g>
+    <g id="ui-copy" data-heroicon="document-duplicate">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 17.25v3.375c0 .621-.504 1.125-1.125 1.125h-9.75a1.125 1.125 0 0 1-1.125-1.125V7.875c0-.621.504-1.125 1.125-1.125H6.75a9.06 9.06 0 0 1 1.5.124m7.5 10.376h3.375c.621 0 1.125-.504 1.125-1.125V11.25c0-4.46-3.243-8.161-7.5-8.876a9.06 9.06 0 0 0-1.5-.124H9.375c-.621 0-1.125.504-1.125 1.125v3.5m7.5 10.375H9.375a1.125 1.125 0 0 1-1.125-1.125v-9.25m12 6.625v-1.875a3.375 3.375 0 0 0-3.375-3.375h-1.5a1.125 1.125 0 0 1-1.125-1.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H9.75"/>
+    </g>
+    <g id="ui-external" data-heroicon="arrow-top-right-on-square">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 6H5.25A2.25 2.25 0 0 0 3 8.25v10.5A2.25 2.25 0 0 0 5.25 21h10.5A2.25 2.25 0 0 0 18 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25"/>
+    </g>
+    <g id="ui-north" data-heroicon="arrow-up">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 10.5 12 3m0 0 7.5 7.5M12 3v18"/>
+    </g>
+  </defs></svg>
+
+  <header class="masthead wrap">
+    <a class="brand" href="./" aria-label="IslandGuessr home">
+      <img alt="" src="icon.svg">Island<span>Guessr</span><span class="brand-dot">.</span>
+    </a>
+    <nav aria-label="Main">
+      <button id="atlas-open" type="button">
+        <svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#ui-map"/></svg>Guide
+      </button>
+      <button id="stats-open" type="button" aria-label="Your statistics">
+        <svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#ui-stats"/></svg>Stats
+      </button>
+      <button id="help-open" type="button" class="help-button" aria-label="How to play">
+        <svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#ui-help"/></svg>
+      </button>
+    </nav>
+  </header>
+
+  <main class="wrap">
+    <div class="game-layout">
+      <section class="chart" aria-label="Island silhouette">
+        <div class="chart-top">
+          <span id="puzzle-label">DAILY ISLAND</span>
+          <span id="chart-date"></span>
+        </div>
+        <div id="round-map" hidden></div>
+        <div class="chart-art">
+          <svg aria-hidden="true" class="north" viewBox="0 0 60 85">
+            <text x="30" y="16" text-anchor="middle">N</text>
+            <circle cx="30" cy="51" r="24" fill="none" stroke="currentColor"/>
+            <path d="M30 20L40 67 30 58 20 67Z" fill="currentColor"/>
+            <path d="M30 20L40 67 30 58Z" fill="white"/>
+          </svg>
+          <svg id="island-svg" viewBox="0 0 600 420" role="img" aria-label="Mystery island outline, north is up">
+            <defs>
+              <path id="island-path"/>
+              <pattern id="trees" width="37" height="30" patternUnits="userSpaceOnUse">
+                <rect width="37" height="30" fill="#159b70"/>
+                <path d="M4 9q4-8 8 0m11 13q4-8 8 0" stroke="#48b97c" stroke-width="3" fill="none" stroke-linecap="round"/>
+              </pattern>
+            </defs>
+            <g stroke-linejoin="round" fill-rule="evenodd">
+              <use href="#island-path" stroke="#adfff4" stroke-opacity=".38" stroke-width="48"/>
+              <use href="#island-path" stroke="#b7fff1" stroke-width="27"/>
+              <use href="#island-path" stroke="#fff" stroke-width="16"/>
+              <use href="#island-path" stroke="#ffe39a" stroke-width="11"/>
+              <use href="#island-path" fill="url(#trees)" stroke="#08765d" stroke-width="2"/>
+            </g>
+          </svg>
+          <svg class="boat" viewBox="0 0 210 100" aria-hidden="true">
+            <path d="M-4 43C58 20 20 118 126 78" fill="none" stroke="white" stroke-width="3" stroke-dasharray="6 7" stroke-linecap="round"/>
+            <g transform="rotate(-10 153 57)" stroke="#11354a" stroke-width="3.5" stroke-linejoin="round">
+              <path d="M155 6V71M155 8l-22 5 22 6" fill="#ff694b"/>
+              <path d="M149 24l-29 37h29z" fill="white"/>
+              <path d="M162 14q24 19 30 47h-30z" fill="#ff694b"/>
+              <path d="M162 39h20l6 11h-26" fill="white" stroke="none"/>
+              <path d="M113 68h85l-17 16h-50z" fill="#ffce51"/>
+            </g>
+          </svg>
+          <button id="zoom-button" type="button" aria-label="Enlarge island silhouette">
+            <svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#ui-expand"/></svg>
+          </button>
+        </div>
+      </section>
+
+      <section class="play-panel" aria-labelledby="play-title">
+        <div class="play-heading">
+          <h1 id="play-title">Which island is it?</h1>
+          <p id="game-description">Name this Maldivian island in six guesses.</p>
+        </div>
+        <div class="attempts">
+          <div id="attempt-dots" class="attempt-dots"></div>
+          <span class="eyebrow" id="mode-label"></span>
+        </div>
+        <form id="guess-form" autocomplete="off">
+          <label for="island-input">Choose an island</label>
+          <div class="input-wrap">
+            <span aria-hidden="true"><svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#ui-search"/></svg></span>
+            <input dir="auto" id="island-input" placeholder="Search islands..." role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="suggestions" maxlength="80">
+            <kbd>/</kbd>
+          </div>
+          <ul id="suggestions" role="listbox" hidden></ul>
+          <button type="submit" class="primary" id="guess-button">
+            Make a guess <svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#ui-next"/></svg>
+          </button>
+        </form>
+        <p id="status" class="status" role="status" aria-live="polite">Search by island name. Atoll names help tell islands apart.</p>
+        <div id="guess-history" class="guess-history" aria-label="Your guesses"></div>
+        <div id="result" hidden></div>
+        <div class="clues">
+          <div class="section-line">
+            <h3>Clues</h3>
+            <span id="clue-count">0 / 3</span>
+          </div>
+          <div id="clue-list"></div>
+        </div>
+      </section>
+    </div>
+
+    <section class="practice">
+      <button id="practice-button" type="button">
+        <svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#ui-replay"/></svg>Play a practice round
+      </button>
+      <button id="daily-button" type="button" hidden>
+        <svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#ui-back"/></svg>Back to daily
+      </button>
+    </section>
+
+    <section class="bottom-line">
+      <span id="collection-count"></span>
+      <span>Next daily island in <strong id="countdown">--:--:--</strong> <span class="muted">· Maldives time</span></span>
+    </section>
+  </main>
+
+  <footer class="wrap">
+    OneMap Maldives · Geomatics Department of Ministry of Infrastructure, Housing and Urban Development ·
+    <a href="https://readme.onemap.mv/pdf/Data%20Usage%20License.pdf">Data license</a> ·
+    <a href="data/README.md">Data notes</a>
+  </footer>
+
+  <dialog id="modal">
+    <div class="modal-top">
+      <span class="eyebrow" id="modal-label">ISLANDGUESSR</span>
+      <button id="modal-close" type="button" aria-label="Close dialog">
+        <svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#ui-close"/></svg>
+      </button>
+    </div>
+    <div id="modal-content"></div>
+  </dialog>
+
+  <script>
+    if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+  </script>
+</body>
+</html>
